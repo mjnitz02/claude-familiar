@@ -100,6 +100,8 @@ Claude Code hook ─▶ sidecar/hook.sh ─▶ POST /hook ─▶ Go server ─�
 
 The images are WebP in `sidecar/assets/set_<avatar>/<outfit>/<expression>/`. Add a
 `set_<name>` folder with the same layout and it shows up under Avatar.
+`sidecar/assets/reference/` holds the neutral base image of each avatar and outfit, which every
+expression was generated from. The avatar doesn't show them.
 
 ### Settings
 
@@ -131,8 +133,9 @@ To work on a checkout, `task install` loads it as the plugin (a symlink at
 `~/.claude/skills/familiar`), so edits are live after a restart. Uninstall the marketplace
 copy first, or every event arrives twice. `task validate` runs `claude plugin validate`.
 
-The root scripts (`generate.py`, `sheet.py`, `viewer.py`, `server.sh`, `prompts.txt`) are how
-the images were made, with Qwen-Image on a local GPU. The avatar doesn't use them.
+The images were made with Qwen-Image on a local GPU, using a separate tool
+(character-expression-generator, not public yet). `sidecar/build-assets.mjs` turns its PNGs
+into the WebP files here.
 
 See [CONTRIBUTING](.github/CONTRIBUTING.md) before opening a PR.
 

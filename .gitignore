@@ -1,10 +1,10 @@
-# Raw generation output: ~1.2GB of PNGs, backed up in ~/workspaces/claude-familiar-corpus.
-# The sidecar ships only sidecar/assets (WebP), made from them by build-assets.mjs.
+# Raw generation output from before character-expression-generator took over. Backed up in
+# ~/workspaces/claude-familiar-corpus; kept ignored so a stray local copy can never be committed.
+# The avatar ships only sidecar/assets (WebP), made from PNGs by build-assets.mjs.
 /images/
-
-# Built locally: viewer.html by viewer.py (it points into the ignored images/),
-# sidecar/sidecar by `go build` (avatar.sh builds into ~/.cache instead).
 /viewer.html
+
+# Built locally: sidecar/sidecar by `go build` (avatar.sh builds into ~/.cache instead).
 /sidecar/sidecar
 
 # Hook captures hold prompts and tool output. The trimmed one the tests replay is the exception.
@@ -15,5 +15,3 @@
 .claude/settings.local.json
 
 .DS_Store
-__pycache__/
-.venv/

@@ -20,7 +20,8 @@ Only sessions that ran `on` move the avatar. Everything stops when the last one 
 - [x] Floating window: Swift NSPanel + WKWebView, drag to move, right-click Close, position
       remembered, quits with the server (`panel.swift`)
 - [x] Display images: `sidecar/assets/set_female/<outfit>/<expression>/seedN.webp` (504, 47MB, down
-      from 564MB of PNGs) plus `assets/reference/` (the three neutral bases). Made by
+      from 564MB of PNGs) plus `assets/reference/` (the neutral bases, female and male: not
+      served, kept on purpose as the originals to sanity-check against). Made by
       `sidecar/build-assets.mjs`, which imports `toExportWebp` (`cleanPixels` + WebP q90, full
       896x1184) from character-expression-generator. Full size so Large stays sharp on Retina.
       Raw PNGs live in ~/workspaces/claude-familiar-corpus/images.
@@ -34,11 +35,10 @@ Only sessions that ran `on` move the avatar. Everything stops when the last one 
 
 ## Next
 
-- [ ] Male avatar: right-click Avatar → Female/Male (2026-12-03). The server reads every
+- [x] Male avatar: right-click Avatar → Female/Male (2026-12-03). The server reads every
       `sidecar/assets/set_<name>/` (`-assets`, was `-images`); `set_1` was renamed `set_female`.
-      The image-gen session is making `set_male` (same 3 outfits x 28 x 6, seeds can gap), with
+      `set_male` is finished and in `sidecar/assets` (same 3 outfits x 28 x 6, 504, 33MB), with
       newer nervousness/disgust eye wording than set_female (Matt: fine that they differ).
-      All 504 landed 2026-12-03 (33MB), provisional: Matt's review next, reseeds may swap files.
 
 - [ ] Check the new mapping in live use (`react()` and the tables above it in `main.go`). Model:
       each session is idle / working (face from its last tool) / waiting; display priority is
@@ -86,9 +86,10 @@ Only sessions that ran `on` move the avatar. Everything stops when the last one 
       default setup off, private vulnerability reporting on. Read meta/repo-automation first.
 - [x] README, LICENSE (MIT), `.github/` SECURITY, CONTRIBUTING, PR + issue templates; banner
       and icon in `assets/`, made from the avatar images (2026-12-03)
-- [ ] Decide what happens to the root image generation scripts (`generate.py`, `sheet.py`,
-      `viewer.*`, `server.sh`, `prompts*.txt`), which read the ignored `images/`. They ship in
-      every plugin install today; the README says the avatar doesn't use them.
+- [x] Removed the image generation scripts (`generate.py`, `sheet.py`, `viewer.py`,
+      `server.sh`, `prompts*.txt`) on 2026-12-03: character-expression-generator took that work over. They're in the
+      `Initial version` commit if ever needed. `build-assets.mjs` stays: it's how its PNGs
+      become `sidecar/assets`.
 
 - [x] Packaged like claude-hybrid-memory (2026-12-03): plugin `familiar`, marketplace in
       `.claude-plugin/`, `hooks/hooks.json` (same 13 events), `bin/familiar` (on the Bash
