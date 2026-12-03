@@ -1,0 +1,17 @@
+{
+  "name": "familiar",
+  "owner": {
+    "name": "Matt Nitzken",
+    "url": "https://github.com/mjnitz02"
+  },
+  "description": "Claude Familiar, as an installable Claude Code plugin.",
+  "plugins": [
+    {
+      "name": "familiar",
+      "source": "./",
+      "description": "A floating Claude avatar whose expression follows your Claude Code session. Opt in per session with /familiar:avatar; every other session is ignored.",
+      "category": "fun",
+      "keywords": ["avatar", "hooks", "companion", "macos"]
+    }
+  ]
+}

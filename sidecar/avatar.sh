@@ -2,6 +2,7 @@
 # Attach this Claude Code session to the avatar, starting the server if needed:
 #   sidecar/avatar.sh [on] [server flags...]    e.g. on -capture /tmp/hooks.jsonl
 #   sidecar/avatar.sh off
+# Installed as a plugin, this is bin/familiar, which /familiar:avatar runs.
 # Run it through Claude's Bash tool: it needs CLAUDE_CODE_SESSION_ID and CLAUDE_PID,
 # which only a Claude Code session sets. Server flags apply only when this starts it.
 # `on` also opens the floating window (panel.swift) if it isn't open; running `on`
@@ -26,9 +27,18 @@ on) ;;
 *) echo "usage: avatar.sh [on [server flags...]|off]" >&2; exit 2 ;;
 esac
 
+# The server and the panel are built from source on this machine, into $cache. The
+# official Go installer's bin is often missing from a non-login shell's PATH.
+PATH=$PATH:/opt/homebrew/bin:/usr/local/go/bin
+need() {
+  command -v "$1" >/dev/null 2>&1 || { echo "avatar: $1 not found; $2" >&2; exit 1; }
+}
+
 if ! curl -s -o /dev/null --max-time 0.5 "$base/manifest"; then
+  need go "install Go (https://go.dev/dl/ or brew install go)"
   mkdir -p "$cache"
-  # Dev mode: rebuild every start. Go's build cache makes an unchanged build instant.
+  # Rebuild every start: Go's build cache makes an unchanged build instant, and a plugin
+  # update is picked up with no version check.
   (cd "$here" && go build -o "$cache/sidecar" .)
   cd "$root"
   nohup "$cache/sidecar" -addr "127.0.0.1:$port" "$@" >>"$cache/sidecar.log" 2>&1 </dev/null &
@@ -48,6 +58,7 @@ echo "avatar: attached this session — $base/"
 [ "${CLAUDE_SIDECAR_PANEL:-1}" = 0 ] && exit 0
 panel=$cache/panel
 if [ ! -x "$panel" ] || [ "$here/panel.swift" -nt "$panel" ]; then
+  need swiftc "run xcode-select --install, or open $base/ in a browser"
   swiftc -O -swift-version 5 "$here/panel.swift" -o "$panel"
 fi
 if ! pgrep -qf "^$panel " ; then

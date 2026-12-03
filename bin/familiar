@@ -1,0 +1,11 @@
+#!/bin/sh
+# `familiar`, as the plugin runs it: Claude Code puts this bin/ on the Bash tool's PATH, so
+# the /familiar:avatar skill runs `familiar on` and `familiar off`. It finds the plugin root
+# from $0, since the Bash tool's shell gets no CLAUDE_PLUGIN_* variables (claude-hybrid-memory
+# checked this for its own bin/mem).
+#
+# Everything else lives in sidecar/avatar.sh, which also works run directly from a checkout.
+set -eu
+
+case $0 in */*) here=${0%/*} ;; *) here=. ;; esac
+exec "$here/../sidecar/avatar.sh" "$@"

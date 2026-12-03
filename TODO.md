@@ -4,7 +4,8 @@ A floating Claude avatar whose expression follows a Claude Code session. Persona
 fun; no voice. Kept deliberately small: varie-claude-avatar (Electron, ~5k lines) is the example
 of what not to grow into.
 
-**Run it:** ask Claude to run `sidecar/avatar.sh on` (it needs the session's env), and `off` to stop.
+**Run it:** `/familiar:avatar` with the plugin installed (`task install` links this checkout),
+or ask Claude to run `sidecar/avatar.sh on` (it needs the session's env), and `off` to stop.
 Only sessions that ran `on` move the avatar. Everything stops when the last one detaches.
 
 ## Done
@@ -19,7 +20,8 @@ Only sessions that ran `on` move the avatar. Everything stops when the last one 
 - [x] Floating window: Swift NSPanel + WKWebView, drag to move, right-click Close, position
       remembered, quits with the server (`panel.swift`)
 - [x] Display images: `sidecar/assets/set_female/<outfit>/<expression>/seedN.webp` (504, 47MB, down
-      from 564MB of PNGs) plus `assets/reference/` (the three neutral bases). Made by
+      from 564MB of PNGs) plus `assets/reference/` (the neutral bases, female and male: not
+      served, kept on purpose as the originals to sanity-check against). Made by
       `sidecar/build-assets.mjs`, which imports `toExportWebp` (`cleanPixels` + WebP q90, full
       896x1184) from character-expression-generator. Full size so Large stays sharp on Retina.
       Raw PNGs live in ~/workspaces/claude-familiar-corpus/images.
@@ -33,11 +35,10 @@ Only sessions that ran `on` move the avatar. Everything stops when the last one 
 
 ## Next
 
-- [ ] Male avatar: right-click Avatar → Female/Male (2026-12-03). The server reads every
+- [x] Male avatar: right-click Avatar → Female/Male (2026-12-03). The server reads every
       `sidecar/assets/set_<name>/` (`-assets`, was `-images`); `set_1` was renamed `set_female`.
-      The image-gen session is making `set_male` (same 3 outfits x 28 x 6, seeds can gap), with
+      `set_male` is finished and in `sidecar/assets` (same 3 outfits x 28 x 6, 504, 33MB), with
       newer nervousness/disgust eye wording than set_female (Matt: fine that they differ).
-      All 504 landed 2026-12-03 (33MB), provisional: Matt's review next, reseeds may swap files.
 
 - [ ] Check the new mapping in live use (`react()` and the tables above it in `main.go`). Model:
       each session is idle / working (face from its last tool) / waiting; display priority is
@@ -71,7 +72,7 @@ Only sessions that ran `on` move the avatar. Everything stops when the last one 
 ## Later / maybe
 
 - [ ] iPad over the LAN (`-addr 0.0.0.0:7777`), not tried yet
-- [ ] Use it from other repos: today the hooks only exist in this repo's `.claude/settings.local.json`
+- [x] Use it from other repos: the plugin's hooks run in every session (2026-12-03)
 
 ## When it becomes a real repo / plugin
 
@@ -83,14 +84,28 @@ Only sessions that ran `on` move the avatar. Everything stops when the last one 
 - [ ] On creating the GitHub repo: the `main` ruleset (required: `test`, `lint`, `secrets`,
       `Analyze go`, `Analyze javascript-typescript`, `Analyze actions`, `CodeQL`), CodeQL
       default setup off, private vulnerability reporting on. Read meta/repo-automation first.
-- [ ] Before going public: README, LICENSE, SECURITY.md; decide what happens to the root image
-      generation scripts (`generate.py`, `sheet.py`, `viewer.*`, `server.sh`, `prompts*.txt`),
-      which read the ignored `images/`
+- [x] README, LICENSE (MIT), `.github/` SECURITY, CONTRIBUTING, PR + issue templates; banner
+      and icon in `assets/`, made from the avatar images (2026-12-03)
+- [x] Removed the image generation scripts (`generate.py`, `sheet.py`, `viewer.py`,
+      `server.sh`, `prompts*.txt`) on 2026-12-03: character-expression-generator took that work over. They're in the
+      `Initial version` commit if ever needed. `build-assets.mjs` stays: it's how its PNGs
+      become `sidecar/assets`.
 
-- [ ] Package like claude-hybrid-memory: plugin hooks + an `/avatar` command
-- [ ] Decide how the Go binary and the panel ship (commit prebuilt arm64, build on first run, or release)
-- [ ] Check that a skill's `` !`cmd` `` shell gets `CLAUDE_CODE_SESSION_ID`
-- [ ] Commit only `sidecar/assets`, never the raw PNGs
+- [x] Packaged like claude-hybrid-memory (2026-12-03): plugin `familiar`, marketplace in
+      `.claude-plugin/`, `hooks/hooks.json` (same 13 events), `bin/familiar` (on the Bash
+      tool's PATH, execs `avatar.sh`), skill `/familiar:avatar [on|off]` with
+      `disable-model-invocation`. `sidecar/plugin_test.go` checks the files agree.
+      Verified end to end: `claude -p --plugin-dir . "/familiar:avatar"` attached, and the
+      plugin's SessionEnd hook detached it and stopped the server.
+- [x] Go binary and panel ship as source, built on first `on` into `~/.cache/claude-sidecar`
+      (needs Go + Xcode CLT; `avatar.sh` says which is missing). No binaries in git, no
+      release workflow. Revisit if a machine without Go needs it.
+- [x] Skill's `` !`cmd` `` shell: sidestepped. The skill has Claude run `familiar` through the
+      Bash tool, which is known to have `CLAUDE_CODE_SESSION_ID` and `CLAUDE_PID`.
+- [x] Commit only `sidecar/assets`, never the raw PNGs
+- [ ] Once installed here: remove `.claude/settings.local.json` in this repo and in
+      claude-memory, or events arrive twice (claude-memory's still points at the old
+      `claude-personality` path, which no longer exists)
 
 ## Dropped
 

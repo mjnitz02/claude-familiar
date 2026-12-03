@@ -1,0 +1,10 @@
+# Normalize line endings on checkin; check out with LF everywhere.
+* text=auto eol=lf
+
+# Images: never diff or normalize them.
+*.webp binary
+*.png  binary
+*.jpg  binary
+
+# The trimmed hook capture the tests replay: data, not code.
+sidecar/testdata/*.jsonl  -diff linguist-generated

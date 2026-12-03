@@ -1,0 +1,12 @@
+{
+  "name": "familiar",
+  "description": "A floating Claude avatar whose expression follows your Claude Code session. Opt in per session with /familiar:avatar; every other session is ignored.",
+  "author": {
+    "name": "Matt Nitzken",
+    "url": "https://github.com/mjnitz02"
+  },
+  "homepage": "https://github.com/mjnitz02/claude-familiar",
+  "repository": "https://github.com/mjnitz02/claude-familiar",
+  "license": "MIT",
+  "keywords": ["avatar", "hooks", "companion", "macos"]
+}
