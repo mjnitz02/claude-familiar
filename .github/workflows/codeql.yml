@@ -1,0 +1,70 @@
+---
+name: CodeQL
+# Required checks on the `main` ruleset: each `Analyze <language>` job below, plus the
+# `CodeQL` results check (the github-advanced-security app), which is the one that fails on
+# a new alert. Turn GitHub's default CodeQL setup off before this runs, or it rejects the
+# upload.
+#
+# Swift (panel.swift) is not scanned: it needs a macOS runner and a build for one file.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Mondays, 11:17 UTC, offset from the other repos' runs. Re-analyzes existing code
+    # against newly published queries.
+    - cron: 17 11 * * 1
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  analyze:
+    name: Analyze ${{ matrix.language }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      security-events: write
+      actions: read
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The module is in sidecar/, so build it by hand rather than trust autobuild
+          # to find it.
+          - language: go
+            build-mode: manual
+          # page.html's script and build-assets.mjs.
+          - language: javascript-typescript
+            build-mode: none
+          # The workflows themselves: they hold a write token and merge unreviewed PRs.
+          - language: actions
+            build-mode: none
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - if: matrix.language == 'go'
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
+        with:
+          go-version-file: sidecar/go.mod
+          cache: false
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066  # v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+
+      - if: matrix.language == 'go'
+        name: Build
+        working-directory: sidecar
+        run: go build ./...
+
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066  # v4
+        with:
+          category: /language:${{ matrix.language }}

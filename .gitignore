@@ -1,0 +1,19 @@
+# Raw generation output: ~1.2GB of PNGs, backed up in ~/workspaces/claude-familiar-corpus.
+# The sidecar ships only sidecar/assets (WebP), made from them by build-assets.mjs.
+/images/
+
+# Built locally: viewer.html by viewer.py (it points into the ignored images/),
+# sidecar/sidecar by `go build` (avatar.sh builds into ~/.cache instead).
+/viewer.html
+/sidecar/sidecar
+
+# Hook captures hold prompts and tool output. The trimmed one the tests replay is the exception.
+*.jsonl
+!sidecar/testdata/*.jsonl
+
+# This machine's Claude Code settings: the hooks.
+.claude/settings.local.json
+
+.DS_Store
+__pycache__/
+.venv/

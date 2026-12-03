@@ -1,0 +1,67 @@
+---
+# Day-to-day commands for this repo (https://taskfile.dev). `task` alone lists them.
+#
+# The avatar itself is started from inside a Claude Code session with sidecar/avatar.sh,
+# not from here: it needs that session's CLAUDE_CODE_SESSION_ID.
+#
+# golangci-lint runs through `go run` at a pinned version, so there is nothing to install.
+# Keep it in step with the version in .github/workflows/ci.yml.
+version: '3'
+
+set: [errexit, nounset, pipefail]
+
+vars:
+  GOLANGCI_LINT: go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.14.0
+
+tasks:
+  default:
+    desc: List every task
+    silent: true
+    cmds:
+      - '{{.TASK_EXE}} --list --sort none'
+
+  # ---- Go server (sidecar/) ----
+
+  test:
+    desc: Go tests with the race detector; args after -- go to go test
+    dir: sidecar
+    cmds:
+      - go test -race {{.CLI_ARGS | default "./..."}}
+
+  fmt:
+    desc: gofmt every Go file in place
+    dir: sidecar
+    cmds:
+      - gofmt -w .
+
+  lint:
+    desc: gofmt check, go vet and golangci-lint, no changes
+    dir: sidecar
+    cmds:
+      - |
+        unformatted=$(gofmt -l .)
+        if [ -n "$unformatted" ]; then echo "needs gofmt:"; echo "$unformatted"; exit 1; fi
+      - go vet ./...
+      - '{{.GOLANGCI_LINT}} run'
+
+  # ---- Swift panel ----
+
+  panel:
+    desc: Type-check the floating window (panel.swift); macOS only
+    dir: sidecar
+    cmds:
+      - swiftc -typecheck -swift-version 5 panel.swift
+
+  # ---- Repo ----
+
+  secrets:
+    desc: gitleaks over the git history, as CI runs it
+    cmds:
+      - gitleaks git --config .gitleaks.toml --redact --no-banner -v
+
+  check:
+    desc: What CI runs (plus the panel, which CI checks only on main)
+    cmds:
+      - task: lint
+      - task: test
+      - task: panel

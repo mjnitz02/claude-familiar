@@ -1,0 +1,16 @@
+{"event": "PostToolUse", "payload": {"session_id": "8a973c1a-d0a5-44de-b617-4a72b5c36bd5", "cwd": "/home/user/claude-familiar", "hook_event_name": "PostToolUse", "tool_name": "Bash"}}
+{"event": "PreToolUse", "payload": {"session_id": "8a973c1a-d0a5-44de-b617-4a72b5c36bd5", "cwd": "/home/user/claude-familiar", "hook_event_name": "PreToolUse", "tool_name": "Bash"}}
+{"event": "PreToolUse", "payload": {"session_id": "8a973c1a-d0a5-44de-b617-4a72b5c36bd5", "cwd": "/home/user/claude-familiar", "hook_event_name": "PreToolUse", "tool_name": "Read"}}
+{"event": "PostToolUse", "payload": {"session_id": "8a973c1a-d0a5-44de-b617-4a72b5c36bd5", "cwd": "/home/user/claude-familiar", "hook_event_name": "PostToolUse", "tool_name": "Read"}}
+{"event": "PostToolUseFailure", "payload": {"session_id": "8a973c1a-d0a5-44de-b617-4a72b5c36bd5", "cwd": "/home/user/claude-familiar", "hook_event_name": "PostToolUseFailure", "tool_name": "Bash", "is_interrupt": false}}
+{"event": "PreToolUse", "payload": {"session_id": "8a973c1a-d0a5-44de-b617-4a72b5c36bd5", "cwd": "/home/user/claude-familiar", "hook_event_name": "PreToolUse", "tool_name": "Write"}}
+{"event": "PostToolUse", "payload": {"session_id": "8a973c1a-d0a5-44de-b617-4a72b5c36bd5", "cwd": "/home/user/claude-familiar", "hook_event_name": "PostToolUse", "tool_name": "Write"}}
+{"event": "PreToolUse", "payload": {"session_id": "8a973c1a-d0a5-44de-b617-4a72b5c36bd5", "cwd": "/home/user/claude-familiar", "hook_event_name": "PreToolUse", "tool_name": "Bash"}}
+{"event": "PostToolUse", "payload": {"session_id": "8a973c1a-d0a5-44de-b617-4a72b5c36bd5", "cwd": "/home/user/claude-familiar", "hook_event_name": "PostToolUse", "tool_name": "Bash"}}
+{"event": "PreToolUse", "payload": {"session_id": "8a973c1a-d0a5-44de-b617-4a72b5c36bd5", "cwd": "/home/user/claude-familiar", "hook_event_name": "PreToolUse", "tool_name": "Bash"}}
+{"event": "PostToolUse", "payload": {"session_id": "8a973c1a-d0a5-44de-b617-4a72b5c36bd5", "cwd": "/home/user/claude-familiar/sidecar", "hook_event_name": "PostToolUse", "tool_name": "Bash"}}
+{"event": "PreToolUse", "payload": {"session_id": "8a973c1a-d0a5-44de-b617-4a72b5c36bd5", "cwd": "/home/user/claude-familiar/sidecar", "hook_event_name": "PreToolUse", "tool_name": "Bash"}}
+{"event": "PostToolUse", "payload": {"session_id": "8a973c1a-d0a5-44de-b617-4a72b5c36bd5", "cwd": "/home/user/claude-familiar/sidecar", "hook_event_name": "PostToolUse", "tool_name": "Bash"}}
+{"event": "PreToolUse", "payload": {"session_id": "8a973c1a-d0a5-44de-b617-4a72b5c36bd5", "cwd": "/home/user/claude-familiar/sidecar", "hook_event_name": "PreToolUse", "tool_name": "Bash"}}
+{"event": "PostToolUse", "payload": {"session_id": "8a973c1a-d0a5-44de-b617-4a72b5c36bd5", "cwd": "/home/user/claude-familiar/sidecar", "hook_event_name": "PostToolUse", "tool_name": "Bash"}}
+{"event": "PreToolUse", "payload": {"session_id": "8a973c1a-d0a5-44de-b617-4a72b5c36bd5", "cwd": "/home/user/claude-familiar/sidecar", "hook_event_name": "PreToolUse", "tool_name": "Bash"}}

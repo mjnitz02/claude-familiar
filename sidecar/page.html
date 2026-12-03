@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude</title>
+<!--
+  Query options: ?set=female|male (an image set; see /manifest)  ?outfit=default|casual|builder
+  ?bg=%23222 (a CSS colour; transparent
+  by default, for a floating window)  ?debug (show the expression and event).
+-->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+  .layer {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: contain; object-position: bottom;
+    opacity: 0; transition: opacity 0.25s ease;
+  }
+  .layer.on { opacity: 1; }
+  #waiting {
+    position: absolute; top: 8px; left: 8px; right: 8px;
+    display: flex; flex-direction: column; gap: 6px; align-items: flex-start;
+  }
+  .badge {
+    font: 13px/1.3 -apple-system, system-ui, sans-serif; color: #fff;
+    background: rgba(30, 30, 36, 0.85); border-left: 3px solid #e8a23a;
+    border-radius: 6px; padding: 5px 9px; max-width: 100%;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  }
+  .badge b { font-weight: 600; }
+  #debug {
+    position: absolute; left: 8px; bottom: 8px; display: none;
+    font: 12px ui-monospace, monospace; color: #ddd;
+    background: rgba(0, 0, 0, 0.6); padding: 2px 6px; border-radius: 4px;
+  }
+</style>
+</head>
+<body>
+<img class="layer" alt="">
+<img class="layer" alt="">
+<div id="waiting"></div>
+<div id="debug"></div>
+<script type="module">
+const params = new URLSearchParams(location.search);
+if (params.has('bg')) document.body.style.background = params.get('bg');
+const debug = document.getElementById('debug');
+if (params.has('debug')) debug.style.display = 'block';
+const waitingEl = document.getElementById('waiting');
+
+// set -> outfit -> expression -> image URLs. A set or outfit it lacks falls back to the first.
+const manifest = await (await fetch('/manifest')).json();
+const outfits = manifest[params.get('set') || 'female'] ?? Object.values(manifest)[0];
+const sets = outfits[params.get('outfit') || 'default'] ?? Object.values(outfits)[0];
+
+let [front, back] = document.querySelectorAll('.layer');
+let shown = null;   // expression on screen
+const lastOf = {};  // expression -> the file it showed last, so a return to it looks different
+let token = 0;      // newest show() wins if images decode out of order
+
+// Hold each face at least DWELL ms, so a burst of tool events doesn't flicker her.
+// Whatever arrives meanwhile waits, and only the newest one is shown. When an event asks
+// for the face she already has and it has been up REROLL ms, she gets another variation
+// of it, so a long stretch of one face still moves while the session is busy.
+const DWELL = 1200, REROLL = 8000;
+let changedAt = 0, wanted = null, dwellTimer = null;
+function want(expression) {
+  wanted = expression;
+  clearTimeout(dwellTimer);
+  const wait = changedAt + DWELL - Date.now();
+  if (wait > 0) dwellTimer = setTimeout(() => want(wanted), wait);
+  else showExpression(wanted, Date.now() - changedAt >= REROLL);
+}
+
+// In the panel, send it a coarse map of where the image is solid, so clicks on the
+// transparent area around her go to the window underneath. One cell per 16 image pixels.
+const hitbox = window.webkit?.messageHandlers?.hitbox;
+const MASK_W = 56, MASK_H = 74;
+const maskCtx = hitbox && new OffscreenCanvas(MASK_W, MASK_H).getContext('2d', { willReadFrequently: true });
+function sendMask(img) {
+  if (!hitbox) return;
+  maskCtx.clearRect(0, 0, MASK_W, MASK_H);
+  maskCtx.drawImage(img, 0, 0, MASK_W, MASK_H);
+  const px = maskCtx.getImageData(0, 0, MASK_W, MASK_H).data;
+  let bits = '';
+  for (let i = 3; i < px.length; i += 4) bits += px[i] > 8 ? '1' : '0';
+  hitbox.postMessage({ w: MASK_W, h: MASK_H, bits });
+}
+
+function pick(expression) {
+  const files = sets[expression] ?? sets.neutral ?? [];
+  const choices = files.length > 1 ? files.filter(f => f !== lastOf[expression]) : files;
+  return choices[Math.floor(Math.random() * choices.length)];
+}
+
+async function showExpression(expression, reroll = false) {
+  if (expression === shown && !reroll) return;
+  const mine = ++token;
+  const file = pick(expression);
+  if (!file) return;
+  back.src = file;
+  try { await back.decode(); } catch { return; }
+  if (mine !== token) return;
+  shown = expression;
+  lastOf[expression] = file;
+  changedAt = Date.now();
+  sendMask(back);
+  back.classList.add('on');
+  front.classList.remove('on');
+  [front, back] = [back, front];
+}
+
+function showWaiting(list) {
+  waitingEl.replaceChildren(...list.map(w => {
+    const el = document.createElement('div');
+    el.className = 'badge';
+    const name = document.createElement('b');
+    name.textContent = w.project || 'Claude';
+    el.append(name, ' ', w.text);
+    return el;
+  }));
+}
+
+new EventSource('/events').onmessage = (e) => {
+  const s = JSON.parse(e.data);
+  debug.textContent = `${s.expression} · ${s.event}${s.tool ? ' ' + s.tool : ''}`;
+  showWaiting(s.waiting);
+  want(s.expression);
+};
+</script>
+</body>
+</html>

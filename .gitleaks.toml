@@ -1,0 +1,14 @@
+# gitleaks config: the built-in rules, minus binary image files.
+# https://github.com/gitleaks/gitleaks#configuration
+title = "claude-familiar gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Images: compressed bytes only produce false positives."
+paths = [
+  '''\.webp$''',
+  '''\.png$''',
+  '''\.jpe?g$''',
+]
